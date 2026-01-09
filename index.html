@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Fundação Juracy Marden – Sistema de Ponto</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:#f4f6f8;
+}
+header{
+  background:#0b3c5d;
+  color:white;
+  padding:20px;
+  text-align:center;
+  position:relative;
+}
+header img{height:60px;}
+.flag-left{position:absolute;left:20px;top:20px;}
+.flag-right{position:absolute;right:20px;top:20px;}
+h1{margin:10px 0 5px 0;}
+h2{margin:0;font-size:16px;font-weight:normal;}
+#datetime{margin-top:10px;font-size:14px;}
+.container{background:white;margin:30px;padding:20px;border-radius:8px;}
+label{font-weight:bold;}
+input, textarea, select{width:100%;padding:10px;margin:6px 0 12px 0;}
+button{width:100%;padding:12px;background:#0b3c5d;color:white;border:none;cursor:pointer;font-size:15px;}
+button:hover{background:#092f4a;}
+.admin-btn{margin:20px;text-align:center;font-weight:bold;cursor:pointer;color:#0b3c5d;}
+.hidden{display:none;}
+table{width:100%;border-collapse:collapse;margin-top:15px;}
+th, td{border:1px solid #ccc;padding:8px;text-align:center;}
+th{background:#eaeaea;}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="bahia.png" class="flag-left">
+  <img src="brasao.png">
+  <img src="itambe.png" class="flag-right">
+
+  <h1>FUNDAÇÃO JURACY MARDEN</h1>
+  <h2>Presidente: Sizínio Antônio de Carvalho Filho</h2>
+  <div id="datetime"></div>
+</header>
+
+<div class="container">
+  <h3>Registro de Ponto</h3>
+
+  <label>Nome completo</label>
+  <input id="nome">
+
+  <label>Matrícula</label>
+  <input id="matricula">
+
+  <label>Cargo</label>
+  <input id="cargo">
+
+  <label>Tipo</label>
+  <select id="tipo">
+    <option>Entrada</option>
+    <option>Saída</option>
+  </select>
+
+  <label>Observações</label>
+  <textarea id="obs"></textarea>
+
+  <button onclick="registrarPonto()">Registrar Ponto</button>
+</div>
+
+<div class="admin-btn" onclick="abrirAdmin()">Área Administrativa</div>
+
+<div id="admin" class="container hidden">
+  <h3>Área Administrativa</h3>
+
+  <label>Matrícula</label>
+  <input id="adminMat">
+
+  <label>Senha</label>
+  <input id="adminSenha" type="password">
+
+  <button onclick="loginAdmin()">Entrar</button>
+
+  <div id="painel" class="hidden">
+    <h3>Registros de Ponto</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Matrícula</th>
+          <th>Cargo</th>
+          <th>Data</th>
+          <th>Hora</th>
+          <th>Tipo</th>
+          <th>Observação</th>
+        </tr>
+      </thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+setInterval(()=>{
+  document.getElementById("datetime").innerText =
+    new Date().toLocaleString("pt-BR");
+},1000);
+
+/* 🔹 HISTÓRICO PERMANENTE */
+let registros = JSON.parse(localStorage.getItem("registrosPonto")) || [];
+
+function salvar(){
+  localStorage.setItem("registrosPonto", JSON.stringify(registros));
+}
+
+function registrarPonto(){
+  const data = new Date();
+  registros.push({
+    nome: nome.value,
+    mat: matricula.value,
+    cargo: cargo.value,
+    data: data.toLocaleDateString("pt-BR"),
+    hora: data.toLocaleTimeString("pt-BR"),
+    tipo: tipo.value,
+    obs: obs.value
+  });
+  salvar();
+  alert("Ponto registrado com sucesso.");
+}
+
+function abrirAdmin(){
+  document.getElementById("admin").classList.remove("hidden");
+}
+
+function loginAdmin(){
+  const m = adminMat.value;
+  const s = adminSenha.value;
+
+  if(
+    (m==="FJM-0001" && s==="presidente@2026") ||
+    (m==="FJM-0002" && s==="admin@2026") ||
+    (m==="FJM-0003" && s==="auxiliar@2026")
+  ){
+    document.getElementById("painel").classList.remove("hidden");
+    carregarTabela();
+  }else{
+    alert("Acesso negado.");
+  }
+}
+
+function carregarTabela(){
+  tabela.innerHTML="";
+  registros.forEach(r=>{
+    tabela.innerHTML += `
+      <tr>
+        <td>${r.nome}</td>
+        <td>${r.mat}</td>
+        <td>${r.cargo}</td>
+        <td>${r.data}</td>
+        <td>${r.hora}</td>
+        <td>${r.tipo}</td>
+        <td>${r.obs}</td>
+      </tr>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
